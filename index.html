@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>LeadGen Agent</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f5f7fa;
+    --surface: #ffffff;
+    --surface2: #eef1f6;
+    --border: #dde1ea;
+    --border-hover: #2563eb;
+    --accent: #2563eb;
+    --accent-dim: rgba(37,99,235,.08);
+    --text: #111827;
+    --muted: #6b7280;
+    --muted2: #9ca3af;
+    --danger: #ef4444;
+    --danger-dim: rgba(239,68,68,.08);
+    --success: #16a34a;
+    --success-dim: rgba(22,163,74,.08);
+    --info: #2563eb;
+    --info-dim: rgba(37,99,235,.08);
+    --radius: 6px;
+    --radius-lg: 12px;
+  }
+
+  html, body {
+    height: 100%;
+    background: var(--bg);
+  }
+
+  body {
+    font-family: 'Syne', sans-serif;
+    color: var(--text);
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(1rem, 4vh, 2.5rem) clamp(1rem, 5vw, 2rem);
+  }
+
+  .page {
+    width: 100%;
+    max-width: 520px;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(.75rem, 2.5vh, 1.5rem);
+  }
+
+  .header { flex-shrink: 0; margin-bottom: 0; }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'DM Mono', monospace;
+    font-size: clamp(10px, 1.2vw, 13px);
+    letter-spacing: .08em;
+    color: var(--accent);
+    background: var(--accent-dim);
+    border: 1px solid rgba(37,99,235,.2);
+    border-radius: 100px;
+    padding: clamp(3px, .5vh, 5px) clamp(10px, 1.5vw, 14px);
+    margin-bottom: clamp(.4rem, 1.5vh, .75rem);
+  }
+
+  .badge::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+  h1 {
+    font-size: clamp(22px, 4.5vw + 1vh, 32px);
+    font-weight: 700;
+    letter-spacing: -.02em;
+    line-height: 1.15;
+    margin-bottom: clamp(.25rem, 1vh, .5rem);
+  }
+
+  h1 span { color: var(--accent); }
+
+  .sub {
+    font-size: clamp(12px, 1.4vw + .3vh, 16px);
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    line-height: 1.5;
+  }
+
+  .form-grid {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(.6rem, 2vh, 1rem);
+  }
+
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+  .field label {
+    display: block;
+    font-family: 'DM Mono', monospace;
+    font-size: clamp(10px, 1vw + .2vh, 13px);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: clamp(5px, 1vh, 10px);
+  }
+
+  .field input,
+  .field select {
+    width: 100%;
+    height: clamp(42px, 6vh, 58px);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0 clamp(12px, 1.5vw, 18px);
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(14px, 1.4vw + .3vh, 18px);
+    color: var(--text);
+    outline: none;
+    transition: border-color .2s, background .2s;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+
+  .field input::placeholder { color: var(--muted2); }
+
+  .field input:focus,
+  .field select:focus {
+    border-color: var(--border-hover);
+    background: var(--surface2);
+  }
+
+  .select-wrap { position: relative; }
+
+  .select-wrap::after {
+    content: '⌄';
+    position: absolute;
+    right: clamp(12px, 1.5vw, 18px);
+    top: 50%;
+    transform: translateY(-55%);
+    color: var(--muted);
+    font-size: clamp(13px, 1.4vw, 17px);
+    pointer-events: none;
+  }
+
+  .field select option { background: #ffffff; color: #111827; }
+
+  .hint {
+    font-family: 'DM Mono', monospace;
+    font-size: clamp(10px, 1vw, 13px);
+    color: var(--muted2);
+    margin-top: 6px;
+    padding-left: 2px;
+  }
+
+  .btn {
+    width: 100%;
+    height: clamp(46px, 7vh, 60px);
+    margin-top: 0;
+    background: var(--accent);
+    border: none;
+    border-radius: var(--radius);
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(15px, 1.5vw + .3vh, 20px);
+    font-weight: 700;
+    color: #ffffff;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: opacity .2s, transform .1s, filter .2s;
+    letter-spacing: .01em;
+  }
+
+  .btn:hover:not(:disabled) { filter: brightness(1.08); }
+  .btn:active:not(:disabled) { transform: scale(.98); }
+  .btn:disabled { opacity: .4; cursor: not-allowed; }
+
+  .spinner {
+    width: 16px; height: 16px;
+    border: 2px solid #ffffff;
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: spin .65s linear infinite;
+    display: none;
+    flex-shrink: 0;
+  }
+
+  .spinner.show { display: block; }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .status {
+    display: none;
+    flex-shrink: 0;
+    margin-top: 0;
+    border-radius: var(--radius-lg);
+    padding: clamp(.6rem, 2vh, 1rem) 1.25rem;
+    border: 1px solid transparent;
+    animation: fadeIn .3s ease;
+  }
+
+  @keyframes fadeIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:none} }
+
+  .status.show   { display: block; }
+  .status.searching { background: var(--info-dim);    border-color: rgba(59,130,246,.3); }
+  .status.done      { background: var(--success-dim); border-color: rgba(48,209,88,.3); }
+  .status.error     { background: var(--danger-dim);  border-color: rgba(255,95,87,.3); }
+
+  .status-head { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+
+  .status-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+  .searching .status-dot { background: var(--info);    animation: pulse 1.2s ease-in-out infinite; }
+  .done      .status-dot { background: var(--success); }
+  .error     .status-dot { background: var(--danger);  }
+
+  .status-title { font-size: clamp(13px, 1.3vw + .2vh, 17px); font-weight: 600; }
+  .searching .status-title { color: var(--info); }
+  .done      .status-title { color: var(--success); }
+  .error     .status-title { color: var(--danger); }
+
+  .status-body {
+    font-family: 'DM Mono', monospace;
+    font-size: clamp(11px, 1.1vw + .2vh, 14px);
+    color: var(--muted);
+    line-height: 1.7;
+    padding-left: 15px;
+    white-space: pre-line;
+  }
+
+  footer {
+    flex-shrink: 0;
+    margin-top: 0;
+    padding-top: clamp(.4rem, 1.5vh, .75rem);
+    font-family: 'DM Mono', monospace;
+    font-size: clamp(10px, 1vw, 13px);
+    color: var(--muted2);
+    text-align: center;
+    letter-spacing: .04em;
+  }
+
+  footer a {
+    color: var(--muted2);
+    text-decoration: none;
+    border-bottom: 1px solid var(--muted2);
+    transition: color .2s, border-color .2s;
+  }
+
+  footer a:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+    opacity: .8;
+  }
+</style>
+</head>
+<body>
+
+<main class="page">
+  <header class="header">
+    <div class="badge">AI-powered · B2B Lead Generation</div>
+    <h1>Find <span>local leads</span><br>automatically.</h1>
+    <p class="sub">Searches Google in real-time → saves to Sheets.</p>
+  </header>
+
+  <form class="form-grid" onsubmit="return false;">
+
+    <div class="field">
+      <label for="trade">Business type</label>
+      <input type="text" id="trade" placeholder="e.g. plumber, lawyer, scaffolding" autocomplete="off" />
+    </div>
+
+    <div class="field">
+      <label for="country">Country</label>
+      <div class="select-wrap">
+        <select id="country">
+          <option value="">Select a country</option>
+          <option value="united kingdom">United Kingdom</option>
+          <option value="united states">United States</option>
+          <option value="canada">Canada</option>
+          <option value="australia">Australia</option>
+          <option value="new zealand">New Zealand</option>
+          <option value="ireland">Ireland</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label for="city">City</label>
+        <input type="text" id="city" placeholder="e.g. Leeds, Denver" autocomplete="off" />
+      </div>
+      <div class="field">
+        <label for="leads">No. of leads</label>
+        <input type="number" id="leads" placeholder="e.g. 100" min="1" />
+      </div>
+    </div>
+
+    <button class="btn" id="submitBtn" onclick="runSearch()">
+      <div class="spinner" id="spinner"></div>
+      <span id="btnLabel">Search leads →</span>
+    </button>
+
+  </form>
+
+  <div class="status" id="statusBox">
+    <div class="status-head">
+      <div class="status-dot"></div>
+      <div class="status-title" id="statusTitle"></div>
+    </div>
+    <div class="status-body" id="statusBody"></div>
+  </div>
+
+  <footer>leadgen agent · powered by <a href="https://www.anorthicstudio.com" target="_blank" rel="noopener noreferrer">Anorthic Studio</a></footer>
+</main>
+
+<script>
+async function runSearch() {
+  const trade   = document.getElementById('trade').value.trim();
+  const country = document.getElementById('country').value;
+  const city    = document.getElementById('city').value.trim();
+  const leads   = parseInt(document.getElementById('leads').value) || 15;
+
+  if (!trade)   return showStatus('error', 'Missing business type', 'Enter a trade — e.g. plumber or lawyer.');
+  if (!country) return showStatus('error', 'Select a country', 'Choose one of the six supported countries.');
+  if (!city)    return showStatus('error', 'Missing city', 'Enter a city name.');
+
+  setLoading(true);
+  showStatus('searching', 'Searching...', `Finding ${leads} ${trade} businesses in ${city}, ${country}.\nThis can take 30–60 seconds — do not close this tab.`);
+
+  try {
+    const res  = await fetch('/api/search', {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify({ trade, country, city, leads }),
+    });
+
+    let data = {};
+    try { data = await res.json(); } catch (_) {}
+
+    if (!res.ok || data.error) {
+      showStatus('error', 'Something went wrong', data.message || `HTTP ${res.status} — check the n8n workflow logs.`);
+    } else {
+      const count = data.count || leads;
+      showStatus('done', `${count} leads saved to Google Sheets`, 'Open your sheet to see business names, contact details,\nwebsite status, and outreach priority scores.');
+    }
+  } catch (err) {
+    showStatus('error', 'Request failed', err.message);
+  }
+
+  setLoading(false);
+}
+
+function showStatus(type, title, body) {
+  const box = document.getElementById('statusBox');
+  box.className = 'status show ' + type;
+  document.getElementById('statusTitle').textContent = title;
+  document.getElementById('statusBody').textContent  = body;
+}
+
+function setLoading(on) {
+  document.getElementById('submitBtn').disabled       = on;
+  document.getElementById('spinner').className        = 'spinner' + (on ? ' show' : '');
+  document.getElementById('btnLabel').textContent     = on ? 'Running search...' : 'Search leads →';
+}
+</script>
+
+</body>
+</html>
